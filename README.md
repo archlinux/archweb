@@ -33,6 +33,47 @@ probably want the following:
 
 # Testing Installation
 
+## Container
+
+The provided `Containerfile` builds an Arch Linux based development environment
+in a single container. It uses SQLite, sets `DEBUG = True`, runs the migrations,
+loads the fixtures into a new database and starts the development server. The
+commands below use Podman; with Docker, replace `podman` by `docker` and pass
+`-f Containerfile` to `docker build`.
+
+1. Build the image:
+
+        podman build -t archweb-dev .
+
+2. Start the container:
+
+        podman run --rm --name archweb -p 8000:8000 -v archweb-data:/data archweb-dev
+
+   Archweb is now available at <http://localhost:8000>. The database is kept
+   in the `archweb-data` volume across container restarts. To keep it in a
+   local directory instead, use e.g. `-v ./data:/data:Z`; to start from scratch
+   every time, omit the `-v` option.
+
+3. Create a superuser (optional). The fixtures do not contain any users, and
+   registering an account requires an SMTP server.
+
+        podman exec -e DJANGO_SUPERUSER_PASSWORD=admin archweb \
+          uv run ./manage.py createsuperuser --noinput --username admin --email admin@example.com
+
+4. Populate the database with real package data (optional):
+
+        podman exec archweb sh -c '
+          wget https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db.tar.gz &&
+          uv run ./manage.py reporead x86_64 core.db.tar.gz &&
+          wget https://geo.mirror.pkgbuild.com/core/os/x86_64/core.files.tar.gz &&
+          uv run ./manage.py reporead --filesonly x86_64 core.files.tar.gz'
+
+   See step 8 of the local installation below for customization notes.
+
+The source code is copied into the image, so rebuild it after making changes.
+
+## Local installation
+
 1. Run `uv sync`.
 2. Initialize git submodules:
 
