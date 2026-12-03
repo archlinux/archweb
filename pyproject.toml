@@ -7,7 +7,7 @@ requires-python = ">=3.13"
 dependencies = [
     "bencode-py==4.1.0",
     "bleach==6.4.0",
-    "django==6.0.9",
+    "django==6.0.11",
     "django-countries==9.1.0",
     "django-prometheus==2.5.0",
     "feedparser==6.0.14",
