@@ -21,8 +21,8 @@ def link_encode(url, query):
 
 @register.simple_tag
 def details_link(pkg):
-    link = '<a href="%s" title="View package details for %s">%s</a>'
-    return format_html(link % (pkg.get_absolute_url(), pkg.pkgname, pkg.pkgname))
+    return format_html('<a href="{url}" title="View package details for {pkgname}">{pkgname}</a>',
+                       url=pkg.get_absolute_url(), pkgname=pkg.pkgname)
 
 
 @register.simple_tag
