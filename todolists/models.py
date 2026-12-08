@@ -4,9 +4,10 @@ from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models.signals import post_save, pre_save
 from django.template import loader
+from django.utils.safestring import SafeText, mark_safe
 
 from main.models import Arch, Package, Repo
-from main.utils import set_created_field
+from main.utils import parse_markdown, set_created_field
 
 
 class Todolist(models.Model):
@@ -37,6 +38,9 @@ class Todolist(models.Model):
     @property
     def stripped_description(self) -> str:
         return self.description.strip()
+
+    def description_html(self) -> SafeText:
+        return mark_safe(parse_markdown(self.stripped_description, autolink=True))
 
     def get_absolute_url(self) -> str:
         return '/todo/%s/' % self.slug
