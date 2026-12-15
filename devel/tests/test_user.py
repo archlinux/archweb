@@ -1,4 +1,5 @@
 import pytest
+from django.contrib.admin.models import ADDITION, LogEntry
 from django.contrib.auth.models import User
 
 from devel.models import UserProfile
@@ -24,6 +25,30 @@ def test_newuser(client):
     assert response.status_code == 302
     assert response.has_header('Location')
     assert response['location'] == '/login/?next=/devel/newuser/'
+
+
+def test_newuser_create(db, admin_client, mailoutbox):
+    response = admin_client.post('/devel/newuser/', {
+        'username': 'newdev',
+        'private_email': 'newdev@example.com',
+        'first_name': 'New',
+        'last_name': 'Dev',
+        'alias': 'newdev',
+        'public_email': 'newdev@archlinux.org',
+        'time_zone': 'UTC',
+    })
+    user = User.objects.get(username='newdev')
+    assert response.status_code == 302
+    assert response['location'] == f'/admin/auth/user/{user.id}/'
+    assert UserProfile.objects.filter(user=user).exists()
+
+    entry = LogEntry.objects.get(object_id=str(user.pk))
+    assert entry.action_flag == ADDITION
+    assert entry.change_message == 'Added via Create New User form.'
+
+    assert len(mailoutbox) == 1
+    assert mailoutbox[0].to == ['newdev@example.com']
+    assert 'Username: newdev' in mailoutbox[0].body
 
 
 def test_mirrors(db, client):

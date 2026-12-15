@@ -13,14 +13,12 @@ from django.contrib.auth.decorators import (
     user_passes_test,
 )
 from django.contrib.auth.models import Group, User
-from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.core.cache.utils import make_template_fragment_key
 from django.db import transaction
 from django.db.models import Count, Max
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
-from django.utils.encoding import force_str
 from django.utils.http import http_date
 from django.utils.timezone import now
 from django.views.decorators.cache import cache_control, never_cache
@@ -340,13 +338,12 @@ def report(request, report_name, username=None):
 
 def log_addition(request, obj):
     """Cribbed from ModelAdmin.log_addition."""
-    LogEntry.objects.log_action(
+    LogEntry.objects.log_actions(
         user_id=request.user.pk,
-        content_type_id=ContentType.objects.get_for_model(obj).pk,
-        object_id=obj.pk,
-        object_repr=force_str(obj),
+        queryset=[obj],
         action_flag=ADDITION,
-        change_message="Added via Create New User form.")
+        change_message="Added via Create New User form.",
+        single_object=True)
 
 
 @permission_required('auth.add_user')
