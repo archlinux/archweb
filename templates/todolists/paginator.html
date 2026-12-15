@@ -3,18 +3,18 @@
     <p>{{ paginator.count }} todo lists, viewing page {{ page_obj.number }} of {{ paginator.num_pages }}.</p>
     <p class="todolist-nav">
     {% if page_obj.has_previous %}
-    <a class="prev" href="?page={{ page_obj.previous_page_number }}"
+    <a class="prev" href="?page={{ page_obj.previous_page_number }}&amp;{{ current_query }}"
         title="Go to previous page">&lt; Prev</a>
     {% endif %}
     {% for num in paginator.page_range %}
     {% if num == page_obj.number %}
     <span>{{ num }}</span>
     {% else %}
-    <a href="?page={{ num }}" title="Go to page {{ num }}">{{ num }}</a>
+    <a href="?page={{ num }}&amp;{{ current_query }}" title="Go to page {{ num }}">{{ num }}</a>
     {% endif %}
     {% endfor %}
     {% if page_obj.has_next %}
-    <a class="next" href="?page={{ page_obj.next_page_number }}"
+    <a class="next" href="?page={{ page_obj.next_page_number }}&amp;{{ current_query }}"
         title="Go to next page">Next &gt;</a>
     {% endif %}
     </p>
