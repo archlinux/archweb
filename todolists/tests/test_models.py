@@ -9,6 +9,18 @@ def test_stripped_description(todolist):
     assert not desc.endswith(' ')
 
 
+def test_description_html(todolist):
+    todolist.description = 'Boost **rebuild** <b>now</b>'
+    assert todolist.description_html() == '<p>Boost <strong>rebuild</strong> &lt;b&gt;now&lt;/b&gt;</p>'
+
+
+def test_description_html_bare_url(todolist):
+    todolist.description = 'See https://example.com/a?b=1. [Docs](https://example.org)'
+    assert todolist.description_html() == (
+        '<p>See <a href="https://example.com/a?b=1">https://example.com/a?b=1</a>. '
+        '<a href="https://example.org">Docs</a></p>')
+
+
 def test_get_absolute_url(todolist):
     assert '/todo/' in todolist.get_absolute_url()
 

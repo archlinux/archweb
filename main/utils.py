@@ -11,6 +11,7 @@ from django.template.defaultfilters import slugify
 from django.utils.timezone import now
 from django.views.decorators.cache import cache_page
 from markdown.extensions import Extension
+from markdown.inlinepatterns import AutolinkInlineProcessor
 from pgpdump.packet import SignaturePacket
 
 
@@ -124,10 +125,22 @@ class EscapeHtml(Extension):
         md.inlinePatterns.deregister('html')
 
 
-def parse_markdown(text, allow_html=False):
-    if allow_html:
-        return markdown.markdown(text)
-    ext = [EscapeHtml()]
+class BareUrlProcessor(AutolinkInlineProcessor):
+    ANCESTOR_EXCLUDES = ('a',)
+
+
+class BareUrls(Extension):
+    def extendMarkdown(self, md):
+        pattern = r'(https?://[^\s<>]*[^\s<>.,;:!?\'")\]])'
+        md.inlinePatterns.register(BareUrlProcessor(pattern, md), 'bare_url', 110)
+
+
+def parse_markdown(text, allow_html=False, autolink=False):
+    ext = []
+    if not allow_html:
+        ext.append(EscapeHtml())
+    if autolink:
+        ext.append(BareUrls())
     return markdown.markdown(text, extensions=ext)
 
 
