@@ -18,6 +18,27 @@
     repositories. The progress can be tracked here, and completed todo lists
     can be browsed as well.</p>
 
+    <div class="box filter-criteria">
+        <h3>Search Todo Lists</h3>
+        <form id="todolist-search" method="get" action="/todo/">
+            {{ search_form.non_field_errors }}
+            <fieldset>
+                <legend>Enter search criteria</legend>
+                <div>{{ search_form.name.errors }}
+                    <label for="id_name" title="Limit results to todo lists whose name contains this text">
+                        Name</label>{{ search_form.name }}</div>
+                <div>{{ search_form.creator.errors }}
+                    <label for="id_creator" title="Limit results to a specific creator">
+                        Creator</label>{{ search_form.creator }}</div>
+                <div>{{ search_form.status.errors }}
+                    <label for="id_status" title="Limit results based on completion status">
+                        Status</label>{{ search_form.status }}</div>
+                <div><label>&nbsp;</label><input title="Search for todo lists using this criteria"
+                    type="submit" value="Search" /></div>
+            </fieldset>
+        </form>
+    </div>
+
     {% include "todolists/paginator.html" %}
 
     <table id="dev-todo-lists" class="results todo-table">
@@ -45,6 +66,8 @@
                 <td>{% if list.incomplete_count == 0 %}<span class="complete">Complete</span>
                     {% else %}<span class="incomplete">Incomplete</span>{% endif %}</td>
             </tr>
+            {% empty %}
+            <tr class="empty"><td colspan="7"><em>No matching todo lists found</em></td></tr>
             {% endfor %}
         </tbody>
     </table>
