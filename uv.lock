@@ -1000,11 +1000,11 @@ wheels = [
 
 [[package]]
 name = "types-markdown"
-version = "3.11.4.20261217"
+version = "3.11.4.20261223"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/cc/85/e45707a3b8c13bc617670f50a2d37d79e2bd1e530629d3862dcc805ac6e2/types_markdown-3.11.4.20261217.tar.gz", hash = "sha256:949c0dd3393f645314a75af2ab7d069616b77d8ba7db2540f066185f02920c06", size = 21624, upload-time = "2026-12-17T07:52:38.686Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cf/ea/2f3f80fc086d818aba963518cb9e349ed595b3c4751e9f787ed9567aece3/types_markdown-3.11.4.20261223.tar.gz", hash = "sha256:5c1e604a97baf903d0fb0978eb5c4a4c87a14fc933c422d7dbd2b72795a8653a", size = 21684, upload-time = "2026-12-23T07:59:02.151Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/14/07c6d90aa856be585f84ed650f74d08266d685163bc3bbe41be0a14ae999/types_markdown-3.11.4.20261217-py3-none-any.whl", hash = "sha256:83e15b373a7cd43455451aca26963b6bb140996d1d0e8cbfb8f4e52363e7f7d4", size = 26669, upload-time = "2026-12-17T07:52:37.885Z" },
+    { url = "https://files.pythonhosted.org/packages/73/57/2441c583863016f3d818607396b52d57bbbaa58c055875ccbb25e400d9c3/types_markdown-3.11.4.20261223-py3-none-any.whl", hash = "sha256:40a0091fbe21e5c8b5348bafa840943dbbaa3d2277efd8b188f035b8f5134d43", size = 26684, upload-time = "2026-12-23T07:59:01.407Z" },
 ]
 
 [[package]]
