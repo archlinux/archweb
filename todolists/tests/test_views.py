@@ -17,6 +17,39 @@ def test_todolist_overview(developer_client, todolist):
     assert todolist.name in response.content.decode()
 
 
+def test_todolist_search_name(developer_client, todolist):
+    response = developer_client.get('/todo/', {'name': todolist.name[:5].lower()})
+    assert response.status_code == 200
+    assert todolist.name in response.content.decode()
+
+    response = developer_client.get('/todo/', {'name': 'nonexistent'})
+    assert response.status_code == 200
+    assert todolist.name not in response.content.decode()
+
+
+def test_todolist_search_creator(developer_client, todolist):
+    response = developer_client.get('/todo/', {'creator': todolist.creator.username})
+    assert response.status_code == 200
+    assert todolist.name in response.content.decode()
+
+    # Unknown creators are not valid choices, so no results are returned
+    response = developer_client.get('/todo/', {'creator': 'nonexistent'})
+    assert response.status_code == 200
+    assert todolist.name not in response.content.decode()
+
+
+def test_todolist_search_status(developer_client, todolistpackage):
+    todolist = todolistpackage.todolist
+
+    response = developer_client.get('/todo/', {'status': 'Incomplete'})
+    assert response.status_code == 200
+    assert todolist.name in response.content.decode()
+
+    response = developer_client.get('/todo/', {'status': 'Complete'})
+    assert response.status_code == 200
+    assert todolist.name not in response.content.decode()
+
+
 def test_todolist_detail(todolist, developer_client):
     response = developer_client.get(todolist.get_absolute_url())
     assert response.status_code == 200

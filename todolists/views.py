@@ -2,6 +2,7 @@ import json
 from operator import attrgetter
 
 from django import forms
+from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.db import transaction
 from django.http import HttpResponse
@@ -13,7 +14,7 @@ from django.views.generic import DeleteView, ListView
 
 from api.deprecation import deprecated_json_endpoint
 from main.models import Package
-from main.utils import find_unique_slug
+from main.utils import find_unique_slug, make_choice
 from packages.utils import PackageJSONEncoder, attach_maintainers
 
 from .models import Todolist, TodolistPackage
@@ -84,13 +85,58 @@ def list_pkgbases(request, slug):
     return HttpResponse('\n'.join(pkgbases), content_type='text/plain')
 
 
+class TodolistSearchForm(forms.Form):
+    name = forms.CharField(required=False, max_length=255)
+    creator = forms.ChoiceField(required=False)
+    status = forms.ChoiceField(
+        choices=[('', 'All'), *make_choice(['Complete', 'Incomplete'])],
+        required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        creators = User.objects.filter(
+            created_todolists__isnull=False).distinct().order_by(
+            'first_name', 'last_name')
+        self.fields['creator'].choices = [('', 'All')] + \
+            [(c.username, c.get_full_name()) for c in creators]
+
+
 class TodolistListView(ListView):
     context_object_name = "lists"
     template_name = "todolists/list.html"
     paginate_by = 50
 
+    def get(self, request, *args, **kwargs):
+        self.form = TodolistSearchForm(data=request.GET)
+        return super().get(request, *args, **kwargs)
+
     def get_queryset(self):
-        return get_annotated_todolists()
+        if not self.form.is_valid():
+            # Form had errors so don't return any results
+            return []
+
+        lists = Todolist.objects.all()
+        if self.form.cleaned_data['name']:
+            lists = lists.filter(name__icontains=self.form.cleaned_data['name'])
+        if self.form.cleaned_data['creator']:
+            lists = lists.filter(creator__username=self.form.cleaned_data['creator'])
+
+        lists = get_annotated_todolists(lists=lists)
+
+        status = self.form.cleaned_data['status']
+        if status == 'Complete':
+            lists = [lst for lst in lists if lst.incomplete_count == 0]
+        elif status == 'Incomplete':
+            lists = [lst for lst in lists if lst.incomplete_count > 0]
+        return lists
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        query_params = self.request.GET.copy()
+        query_params.pop('page', None)
+        context['current_query'] = query_params.urlencode()
+        context['search_form'] = self.form
+        return context
 
 
 @never_cache

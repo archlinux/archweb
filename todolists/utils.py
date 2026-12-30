@@ -20,8 +20,10 @@ SELECT todolist_id, count(*), SUM(CASE WHEN status = %s THEN 1 ELSE 0 END)
     return {row[0]: (row[1], row[2]) for row in results}
 
 
-def get_annotated_todolists(incomplete_only=False):
-    lists = Todolist.objects.all().defer('raw').select_related(
+def get_annotated_todolists(incomplete_only=False, lists=None):
+    if lists is None:
+        lists = Todolist.objects.all()
+    lists = lists.defer('raw').select_related(
         'creator').order_by('-created')
     lookup = todo_counts()
 
